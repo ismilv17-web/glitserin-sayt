@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glitserin optik xossalari</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5f6b7a;--line:#dfe3ea;--accent:#1d6fd1;--exp:#d6541a;--warn:#a15c00;--warnbg:#fff4e0;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#171e28;--ink:#e6ebf2;--mute:#97a3b3;--line:#2a3442;--accent:#5aa2ff;--exp:#ff8a54;--warn:#ffc266;--warnbg:#3a2c10;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:150px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;border:0;border-radius:8px;padding:10px 16px;background:var(--accent);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.del{background:transparent;color:var(--bad);padding:4px 8px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:.85rem}
+.warn{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:.92rem}
+.err{color:var(--bad);margin-top:10px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.charts{grid-template-columns:1fr}}
+.chartbox{position:relative;height:300px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:.85rem}
+.tablewrap{overflow-x:auto}
+.formula{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;background:var(--bg);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.small{font-size:.85rem;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.rephead{display:none}
+.rephead h1{font-size:1.4rem}
+.rephead p{margin:2px 0}
+td.out{color:var(--warn)}
+a{color:var(--accent)}
+@media print{
+  body{background:#fff;color:#000}.card{border-color:#bbb;break-inside:avoid}
+  .noprint{display:none!important}
+  .rephead{display:block;margin-bottom:12px}
+  .repform{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Glitserin optik xossalari</h1>
+  <p class="sub">Sindirish ko'rsatkichi <i>n</i> ning to'lqin uzunligi va haroratga bog'liqligi. Laboratoriya ishi uchun hisoblash va solishtirish.</p>
+
+  <section class="card repform noprint">
+    <h2>Hisobot ma'lumotlari <span class="small">(ixtiyoriy, PDF sarlavhasiga chiqadi)</span></h2>
+    <div class="row">
+      <div><label for="rTitle">Mavzu</label><input id="rTitle" style="width:260px" placeholder="Glitserinning sindirish ko'rsatkichi" maxlength="120"></div>
+      <div><label for="rName">Ism-familiya</label><input id="rName" style="width:200px" maxlength="80"></div>
+      <div><label for="rDate">Sana</label><input id="rDate" type="date" style="width:170px"></div>
+    </div>
+    <div style="margin-top:12px"><label for="rNote">Izoh (namuna, asbob, sharoit)</label>
+      <input id="rNote" style="width:100%" maxlength="300" placeholder="Masalan: Abbe refraktometri, glitserin 99.5%, 589.3 nm"></div>
+  </section>
+
+  <section class="rephead">
+    <h1 id="pTitle"></h1><p id="pName"></p><p id="pDate"></p><p id="pNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>1. Hisoblash</h2>
+    <div class="row">
+      <div><label for="lam">To'lqin uzunligi, nm</label><input id="lam" type="number" step="any" value="589.3"></div>
+      <div><label for="temp">Harorat, °C</label><input id="temp" type="number" step="any" value="20"></div>
+      <button id="calcBtn">Hisoblash</button>
+    </div>
+    <div class="chips noprint" id="presets">
+      <span class="small" style="align-self:center">Tez tanlash:</span>
+      <button class="chip" data-l="405">405 (binafsha lazer)</button>
+      <button class="chip" data-l="532">532 (yashil lazer)</button>
+      <button class="chip" data-l="589.3">589.3 (natriy D)</button>
+      <button class="chip" data-l="632.8">632.8 (He-Ne)</button>
+      <button class="chip" data-l="650">650 (qizil lazer)</button>
+      <button class="chip" data-l="780">780</button>
+      <button class="chip" data-l="1064">1064</button>
+    </div>
+    <div id="calcErr" class="err" role="alert"></div>
+    <div class="res" id="res" hidden>
+      <div class="stat"><b id="rN">—</b><span>Sindirish ko'rsatkichi <i>n</i></span></div>
+      <div class="stat"><b id="rN20">—</b><span><i>n</i> 20 °C da shu to'lqin uzunligida</span></div>
+      <div class="stat"><b id="rDn">—</b><span>d<i>n</i>/d<i>T</i>, 1/°C</span></div>
+    </div>
+    <div id="rangeWarn" class="warn" hidden>Kiritilgan qiymat modelning aniq diapazonidan tashqarida
+      ({{ lim.lam_min|int }}–{{ lim.lam_max|int }} nm va {{ lim.t_min|int }}–{{ lim.t_max|int }} °C). Natija ekstrapolyatsiya, ishonchsizroq.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Grafiklar</h2>
+    <div class="charts">
+      <div><div class="chartbox"><canvas id="chT"></canvas></div><p class="small" id="chTcap"></p></div>
+      <div><div class="chartbox"><canvas id="chL"></canvas></div><p class="small" id="chLcap"></p></div>
+    </div>
+    <p class="small">Chiziq – nazariy hisob. To'rtburchak nuqtalar – o'zingiz kiritgan tajriba natijalari (4-bo'limdan).</p>
+  </section>
+
+  <section class="card">
+    <h2>3. Nazariy jadval</h2>
+    <div class="row noprint">
+      <div><label for="tL">To'lqin uzunligi, nm</label><input id="tL" type="number" step="any" value="589.3"></div>
+      <div><label for="tA">Harorat dan, °C</label><input id="tA" type="number" step="any" value="15"></div>
+      <div><label for="tB">gacha, °C</label><input id="tB" type="number" step="any" value="45"></div>
+      <div><label for="tS">Qadam, °C</label><input id="tS" type="number" step="any" value="5"></div>
+      <button id="tblBtn">Jadval tuzish</button>
+    </div>
+    <div id="tblErr" class="err" role="alert"></div>
+    <div class="tablewrap"><table id="thTbl" hidden>
+      <thead><tr><th>T, °C</th><th><i>n</i> nazariy</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="row noprint" style="margin-top:10px"><button class="sec" id="thCsv" hidden>Jadvalni CSV qilish</button></div>
+  </section>
+
+  <section class="card">
+    <h2>4. Tajriba natijalari</h2>
+    <div class="row noprint">
+      <div><label for="eT">Harorat, °C</label><input id="eT" type="number" step="any"></div>
+      <div><label for="eL">To'lqin uzunligi, nm</label><input id="eL" type="number" step="any" value="589.3"></div>
+      <div><label for="eN">O'lchangan <i>n</i></label><input id="eN" type="number" step="any" placeholder="1.4740"></div>
+      <button id="addBtn">Qo'shish</button>
+    </div>
+    <div id="addErr" class="err" role="alert"></div>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead><tr><th>#</th><th>T, °C</th><th>λ, nm</th><th><i>n</i> o'lchangan</th><th><i>n</i> nazariy</th><th>Farq</th><th class="noprint"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="stats" class="small"></p>
+    <p class="small">* belgisi: nuqta modelning aniq diapazonidan (394–1071 nm, 1–45 °C) tashqarida, nazariy qiymat ekstrapolyatsiya.</p>
+    <div class="row noprint" style="margin-top:10px">
+      <button class="sec" id="csvBtn">CSV yuklab olish</button>
+      <button class="sec" id="printBtn">Hisobot (PDF sifatida saqlash)</button>
+      <button class="sec" id="clearBtn">Hammasini tozalash</button>
+    </div>
+    <p class="small noprint">Ma'lumotlar shu brauzerda saqlanadi. PDF uchun «Hisobot» tugmasini bosib, printer o'rniga «PDF sifatida saqlash» ni tanlang.</p>
+  </section>
+
+  <section class="card">
+    <h2>5. Formulalar va manba</h2>
+    <div class="formula">n²(λ, 20 °C) = A + B_IR·λ²/(λ² − C_IR) + B_UV·λ²/(λ² − C_UV)
+dn/dT        = A_T + B_T/(λ − C_T)
+n(λ, T)      = n(λ, 20 °C) + (dn/dT)·(T − 20)      (λ – mkm da, T – °C da)</div>
+    <p class="small">Koeffitsientlar: A = 1.6062; B_IR = 0.0622; C_IR = 7.99; B_UV = 0.53803; C_UV = 0.0181; A_T = −2.395·10⁻⁴; B_T = −6.2·10⁻⁶; C_T = 0.18.
+      Aniq diapazon: λ = 394–1071 nm, T = 1–45 °C.</p>
+    <p class="small">Manba: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10719242/" target="_blank" rel="noopener">«Chromatic dispersion and thermal coefficients of hygroscopic liquids: 5 glycols and glycerol»</a>,
+      Scientific Data (2023), 2024-yildagi tuzatilgan koeffitsientlar bilan. Hisobotga yozishdan oldin manbani o'zingiz ham tekshiring.</p>
+    <p class="small">Eslatma: glitserin suvni havodan tortadi (gigroskopik). Namlangan namuna sindirish ko'rsatkichi nazariy qiymatdan kichik chiqadi. Tajriba farqini tushuntirishda shuni hisobga oling.</p>
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='chart.umd.js') }}"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const KEY = 'glitserin.exp';
+const fmt = (x, d = 5) => Number(x).toFixed(d);
+let exp = [];
+try { exp = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(exp)) exp = []; } catch { exp = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(exp)); } catch {} };
+
+async function api(url) {
+  const r = await fetch(url);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Xato');
+  return d;
+}
+
+/* ---------- 1. hisoblash ---------- */
+async function calc() {
+  $('#calcErr').textContent = '';
+  const lam = $('#lam').value, t = $('#temp').value;
+  try {
+    const d = await api(`/api/calc?lam=${encodeURIComponent(lam)}&t=${encodeURIComponent(t)}`);
+    $('#rN').textContent = fmt(d.n);
+    $('#rN20').textContent = fmt(d.n20);
+    $('#rDn').textContent = d.dn_dT.toExponential(3);
+    $('#res').hidden = false;
+    $('#rangeWarn').hidden = d.in_range;
+    drawCharts(parseFloat(lam), parseFloat(t));
+  } catch (e) { $('#res').hidden = true; $('#calcErr').textContent = e.message; }
+}
+
+/* ---------- 2. grafiklar ---------- */
+let chT, chL;
+const near = (a, b, tol) => Math.abs(a - b) <= tol;
+function mk(ctx, xLabel, theory, expPts, color) {
+  return new Chart(ctx, {
+    type: 'scatter',
+    data: { datasets: [
+      { label: 'Nazariy', data: theory, showLine: true, pointRadius: 0, borderWidth: 2, borderColor: color, tension: 0 },
+      { label: "Tajriba", data: expPts, pointStyle: 'rect', pointRadius: 6, backgroundColor: '#d6541a', borderColor: '#d6541a' },
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, animation: false,
+      scales: { x: { title: { display: true, text: xLabel } }, y: { title: { display: true, text: 'n' }, ticks: { callback: v => Number(v).toFixed(4) } } },
+      plugins: { legend: { position: 'bottom' } } },
+  });
+}
+async function drawCharts(lam, t) {
+  if (!isFinite(lam) || !isFinite(t)) return;
+  const [a, b] = await Promise.all([api(`/api/curve?vs=T&lam=${lam}`), api(`/api/curve?vs=lam&t=${t}`)]);
+  const eT = exp.filter(e => near(e.lam, lam, 0.5)).map(e => ({ x: e.t, y: e.n }));
+  const eL = exp.filter(e => near(e.t, t, 0.25)).map(e => ({ x: e.lam, y: e.n }));
+  if (chT) chT.destroy(); if (chL) chL.destroy();
+  chT = mk($('#chT'), 'Harorat, °C', a.points, eT, '#1d6fd1');
+  chL = mk($('#chL'), "To'lqin uzunligi, nm", b.points, eL, '#1d6fd1');
+  $('#chTcap').textContent = `n(T), λ = ${lam} nm da`;
+  $('#chLcap').textContent = `n(λ), T = ${t} °C da`;
+}
+
+/* ---------- 3. tajriba ---------- */
+function renderTable() {
+  const tb = $('#tbl tbody'); tb.innerHTML = '';
+  exp.forEach((e, i) => {
+    const tr = document.createElement('tr');
+    const diff = e.n - e.theory;
+    [i + 1, e.t + (e.out ? '*' : ''), e.lam, fmt(e.n), fmt(e.theory), (diff >= 0 ? '+' : '') + fmt(diff)].forEach(v => {
+      const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+    });
+    const td = document.createElement('td'); td.className = 'noprint';
+    const b = document.createElement('button'); b.className = 'del'; b.textContent = "O'chirish";
+    b.onclick = () => { exp.splice(i, 1); save(); renderTable(); redraw(); };
+    td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+  });
+  const n = exp.length;
+  if (!n) { $('#stats').textContent = "Hali tajriba natijalari yo'q."; return; }
+  const mean = exp.reduce((s, e) => s + (e.n - e.theory), 0) / n;
+  const rmse = Math.sqrt(exp.reduce((s, e) => s + (e.n - e.theory) ** 2, 0) / n);
+  $('#stats').textContent = `Nuqtalar: ${n}. O'rtacha farq: ${(mean >= 0 ? '+' : '') + fmt(mean)}. O'rtacha kvadratik xato (RMSE): ${fmt(rmse)}.`;
+}
+const redraw = () => drawCharts(parseFloat($('#lam').value), parseFloat($('#temp').value));
+
+async function addExp() {
+  $('#addErr').textContent = '';
+  const t = parseFloat($('#eT').value), lam = parseFloat($('#eL').value), n = parseFloat($('#eN').value);
+  if (![t, lam, n].every(isFinite)) return $('#addErr').textContent = 'Uchala maydonni raqam bilan to\'ldiring';
+  if (n < 1 || n > 2) return $('#addErr').textContent = "Sindirish ko'rsatkichi 1 va 2 orasida bo'lishi kerak";
+  try {
+    const d = await api(`/api/calc?lam=${lam}&t=${t}`);
+    exp.push({ t, lam, n, theory: d.n, out: !d.in_range });
+    exp.sort((x, y) => x.t - y.t || x.lam - y.lam);
+    save(); renderTable(); redraw();
+    $('#eN').value = ''; $('#eT').focus();
+  } catch (e) { $('#addErr').textContent = e.message; }
+}
+
+function download(name, rows) {
+  const blob = new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function csv() {
+  download('glitserin_tajriba.csv', [['T_C', 'lambda_nm', 'n_olchangan', 'n_nazariy', 'farq']]
+    .concat(exp.map(e => [e.t, e.lam, e.n, e.theory.toFixed(6), (e.n - e.theory).toFixed(6)])));
+}
+
+$('#calcBtn').onclick = calc;
+['#lam', '#temp'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') calc(); }));
+$('#addBtn').onclick = addExp;
+$('#eN').addEventListener('keydown', e => { if (e.key === 'Enter') addExp(); });
+$('#csvBtn').onclick = csv;
+$('#printBtn').onclick = () => window.print();
+$('#clearBtn').onclick = () => { if (exp.length && confirm("Hamma tajriba natijalari o'chirilsinmi?")) { exp = []; save(); renderTable(); redraw(); } };
+
+/* ---------- tez tanlash ---------- */
+document.querySelectorAll('#presets .chip').forEach(b => b.onclick = () => { $('#lam').value = b.dataset.l; $('#eL').value = b.dataset.l; $('#tL').value = b.dataset.l; calc(); });
+
+/* ---------- nazariy jadval ---------- */
+let thRows = [], thLam = 0;
+async function makeTable() {
+  $('#tblErr').textContent = '';
+  const q = ['lam=' + $('#tL').value, 't1=' + $('#tA').value, 't2=' + $('#tB').value, 'step=' + $('#tS').value].join('&');
+  try {
+    const d = await api('/api/table?' + q);
+    thRows = d.rows; thLam = d.lam;
+    const tb = $('#thTbl tbody'); tb.innerHTML = '';
+    d.rows.forEach(r => {
+      const tr = document.createElement('tr');
+      [r.t, fmt(r.n), r.in_range ? '' : '*'].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (!r.in_range) td.className = 'out'; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    $('#thTbl').hidden = false; $('#thCsv').hidden = false;
+  } catch (e) { $('#tblErr').textContent = e.message; }
+}
+$('#tblBtn').onclick = makeTable;
+$('#thCsv').onclick = () => download('glitserin_nazariy.csv',
+  [['lambda_nm', 'T_C', 'n_nazariy']].concat(thRows.map(r => [thLam, r.t, r.n.toFixed(6)])));
+
+/* ---------- hisobot sarlavhasi ---------- */
+const RKEY = 'glitserin.report';
+let rep = {};
+try { rep = JSON.parse(localStorage.getItem(RKEY) || '{}') || {}; } catch { rep = {}; }
+const rf = { rTitle: 'title', rName: 'name', rDate: 'date', rNote: 'note' };
+function fillPrint() {
+  $('#pTitle').textContent = rep.title || 'Glitserin optik xossalari';
+  $('#pName').textContent = rep.name ? 'Bajardi: ' + rep.name : '';
+  $('#pDate').textContent = 'Sana: ' + (rep.date || new Date().toISOString().slice(0, 10));
+  $('#pNote').textContent = rep.note ? 'Izoh: ' + rep.note : '';
+}
+for (const [id, k] of Object.entries(rf)) {
+  $('#' + id).value = rep[k] || '';
+  $('#' + id).addEventListener('input', e => { rep[k] = e.target.value; try { localStorage.setItem(RKEY, JSON.stringify(rep)); } catch {} fillPrint(); });
+}
+fillPrint();
+window.addEventListener('beforeprint', fillPrint);
+
+renderTable(); calc();
+</script>
+</body>
+</html>
